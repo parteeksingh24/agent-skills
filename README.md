@@ -1,45 +1,94 @@
 # Agent skills
 
-[Browse the 110 works in Inspire](skills/inspire/references/reading-list.md) · [Install a skill](#install-a-skill) · [Credits](NOTICE.md)
-
-[![Inspire. Help your agents dream bigger. A wave of 110 lines groups examples by design, writing, software, agents, and product.](assets/inspire.png)](skills/inspire/references/reading-list.md)
-
-What could a video editor learn from a game that teaches you how to play as you go?
-
-Give `inspire` a decision you're stuck on. It studies how other people solved a similar problem, then brings a specific idea back to your work.
-
-> /inspire It seems people usually skip our video editor's tour. Study how video games teach users without stopping play. Redesign the user setup so beginners learn by trimming a clip of their own.
-
-A useful answer might replace the tour with a clip on the timeline. Let the first drag trim it, play the result, and show how to undo it. Ask which game inspired that choice.
-
-## Install a skill
-
-Run this in your project with [Node.js](https://nodejs.org/) installed.
-
-```sh
-npx skills add parteeksingh24/agent-skills --skill inspire
-```
-
-Choose your agent when the [installer](https://github.com/vercel-labs/skills) asks. In [Claude Code](https://code.claude.com/docs/en/skills), type `/inspire`. In [Codex](https://developers.openai.com/codex/skills/), type `$inspire`. Include the task you want help with.
-
-Replace `inspire` in the command to install another skill. Each works on its own.
+Personal [Agent Skills](https://agentskills.io/specification) for engineering
+and DevRel work, including investigating bugs, reviewing code, and writing docs.
 
 | Skill | Try asking |
 | --- | --- |
 | [`inspire`](skills/inspire/SKILL.md) | Find three essays with memorable openings. Try each approach on my draft. |
 | [`source-researcher`](skills/source-researcher/SKILL.md) | Does the SDK version in our lockfile retry timeouts? Show me the code that decides. |
-| [`design-router`](skills/design-router/SKILL.md) | Our table jumps when new rows load. Which design skill would you use, and how would you check the fix? |
-| [`x-bookmarks`](skills/x-bookmarks/SKILL.md) | Find the launch posts I saved about getting the first ten customers. |
+| [`design-router`](skills/design-router/SKILL.md) | Our table jumps when new rows load. Which design skill would you use to fix it? |
+| [`x-bookmarks`](skills/x-bookmarks/SKILL.md) | Which posts did I save about finding the first ten customers? |
 
-The design router recommends [optional tools](skills/design-router/references/install.md). It asks before installing them.
+[Browse the Inspire reading list](skills/inspire/references/reading-list.md) without installing anything.
 
-For X, [set up API access](skills/x-bookmarks/references/setup.md) on macOS or Linux. Syncing can cost money. Searches of your local archive work offline. Sign-in is read-only by default. Removing a bookmark on X leaves the local copy intact.
+## Install a skill
+
+With [Node.js](https://nodejs.org/) installed, run this in your project to get Inspire.
+
+```sh
+npx skills add parteeksingh24/agent-skills --skill inspire
+```
+
+Choose your agent in the [installer](https://github.com/vercel-labs/skills).
+Select the project to [try Inspire](#try-inspire) here, or install globally to use it across projects.
+
+<details>
+<summary>Install another skill</summary>
+
+Each skill works on its own. Copy the command for the one you want.
+
+**Source Researcher** checks technical claims against docs, source code, and tests.
+
+```sh
+npx skills add parteeksingh24/agent-skills --skill source-researcher
+```
+
+**Design Router** uses the skills you have. It asks before installing [optional design skills](skills/design-router/references/install.md).
+
+```sh
+npx skills add parteeksingh24/agent-skills --skill design-router
+```
+
+**X Bookmarks** searches a local archive on macOS or Linux. After installation,
+[set up X API access](skills/x-bookmarks/references/setup.md). Syncing can cost money. Local searches work offline.
+
+```sh
+npx skills add parteeksingh24/agent-skills --skill x-bookmarks
+```
+
+</details>
+
+<details>
+<summary>Install several skills, choose a scope, or check what you installed</summary>
+
+List the names after `--skill` to install Inspire and Source Researcher together.
+
+```sh
+npx skills add parteeksingh24/agent-skills --skill inspire source-researcher --project
+```
+
+- To use the skills across projects, replace `--project` with `--global`.
+- To check the current project, run `npx skills list`.
+- To check your global installs, run `npx skills list --global`.
+
+</details>
+
+## Try Inspire
+
+Call Inspire by name. Use the same prefix for any skill in the table.
+
+- In [Claude Code](https://code.claude.com/docs/en/skills), start with `/inspire`.
+- In [Codex](https://learn.chatgpt.com/docs/build-skills), start with `$inspire`.
+
+> /inspire It seems people skip our video editor's tour, then get stuck on their first cut. How could we teach them to trim a clip as they work? Show me the example that inspired your design.
+
+One idea comes from a [PostgreSQL tutorial](https://www.postgresql.org/docs/current/tutorial-transactions.html).
+It teaches savepoints by sending money to the wrong person, then undoing just that step.
+
+Let a beginner trim a pause and hear what happens if they cut off the first word.
+They can drag the edge back to restore it. Now they know a cut is reversible.
+
+[![Inspire. Help your agent dream bigger. A wave of colored lines represents design, writing, software, agents, and product.](assets/inspire.png)](skills/inspire/references/reading-list.md)
 
 ## Check a change
 
-Run `python3 -B tests/x-bookmarks.py` to exercise the bookmark script against a local mock API. The tests use temporary accounts and data.
+Run these checks from the repository root.
 
-Run `npx skills add . --list` from this checkout to see which skills the CLI discovers.
+| Command | Expected result |
+| --- | --- |
+| `npx skills add . --list` | The installer lists every skill in the table above without installing any. |
+| `python3 -B tests/x-bookmarks.py` | The bookmark tests pass against a local mock API. They use temporary accounts and data. |
 
 ## License
 
