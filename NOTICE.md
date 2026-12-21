@@ -71,14 +71,14 @@ shape. No sentence from them is reused.
 - Paperclip's
   [`wiki-query`](https://github.com/paperclipai/paperclip/blob/5b913e794315530b95f2bc95dd80e3ebc266b257/packages/plugins/plugin-llm-wiki/skills/wiki-query/SKILL.md)
 
-## ADHD review
+## I have ADHD
 
-[`adhd-review`](skills/adhd-review/SKILL.md) is a fork of
+[`i-have-adhd`](skills/i-have-adhd/SKILL.md) is a fork of
 [Ayoub Ghriss's i-have-adhd](https://github.com/ayghri/i-have-adhd/blob/839872f9d1cd634fed642b4589ce7226199cc15f/skills/i-have-adhd/SKILL.md).
 It adapts [Pydantic's version](https://github.com/pydantic/pydantic-ai/blob/9e9fdc4ba18da5b277822dadbf2ab6e2af4ee070/.agents/skills/i-have-adhd/SKILL.md)
 for readers who review an agent's work. It leads with results, describes
 effort in steps, and separates decisions from work the agent can finish.
-The [MIT license](skills/adhd-review/LICENSE) includes both notices.
+The [MIT license](skills/i-have-adhd/LICENSE) includes both notices.
 
 ## GitHub PR
 

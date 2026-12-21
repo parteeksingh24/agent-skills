@@ -1,11 +1,11 @@
 ---
-name: adhd-review
-description: "Use on explicit request to make agent updates easier to review with ADHD. Lead with the result, show progress, and flag decisions the reader needs to make."
+name: i-have-adhd
+description: "Use when the reader asks for ADHD-friendly replies. Lead with the result, show progress, and flag decisions. Keep this style until the reader asks to stop."
 disable-model-invocation: true
 license: MIT
 ---
 
-# ADHD review
+# I have ADHD
 
 Keep this style for the rest of the conversation, even when the topic
 changes. If the reader asks to stop, including "stop adhd mode" or
