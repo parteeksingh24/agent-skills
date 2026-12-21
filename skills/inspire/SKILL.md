@@ -26,9 +26,10 @@ for a choice the author made that could change what you build.
 
 If a concrete example would help, skim the
 [reading list](references/reading-list.md) for a similar decision. It covers
-design, writing, software, agents and product strategy. A useful parallel
-might come from another field. Search beyond the list and the references
-the user shared.
+design, writing, software, agents and product strategy.
+
+Feel free to follow your curiosity beyond the list. Who's solved a similar
+problem in a completely different field? Go see how they did it.
 
 If the user asks about saved posts, use `x-bookmarks` when available.
 Otherwise, work from the links or excerpts they share.
