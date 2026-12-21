@@ -8,15 +8,15 @@
 npx skills add parteeksingh24/agent-skills --skill inspire
 ```
 
-Replace `inspire` with any skill below to try it. If the same folder already contains a skill with that name, the installer replaces it.
+To try another skill, replace `inspire` with a name from the table below. The installer overwrites any skill with the same name in the target folder.
 
 ## Choose a skill
 
 | Skill | Use it to |
 | --- | --- |
 | [`inspire`](skills/inspire/SKILL.md) | Find ideas in [100+ sources](skills/inspire/references/reading-list.md), from subway maps to video games. |
-| [`source-researcher`](skills/source-researcher/SKILL.md) | Check a technical claim against docs, source code, and tests. |
-| [`design-router`](skills/design-router/SKILL.md) | Pick a design skill for UI/UX work. |
+| [`source-researcher`](skills/source-researcher/SKILL.md) | Check a technical claim against current docs, source code, and examples. |
+| [`design-router`](skills/design-router/SKILL.md) | Pick a skill for UI/UX work, like [`emil-design-eng`](https://www.skills.sh/emilkowalski/skills/emil-design-eng) for button interactions or [`better-writing`](https://www.skills.sh/jakubkrehel/skills/better-writing) for error messages. |
 | [`x-bookmarks`](skills/x-bookmarks/SKILL.md) ([fork](NOTICE.md#x-bookmarks)) | Search saved X posts (bookmarks and likes) offline. [Syncing with X](skills/x-bookmarks/references/setup.md) can cost money. |
 | [`i-have-adhd`](skills/i-have-adhd/SKILL.md) ([fork](NOTICE.md#i-have-adhd)) | Get the answer first, with short steps and a clear next action. |
 | [`github-pr`](skills/github-pr/SKILL.md) ([fork](NOTICE.md#github-pr)) | Draft a pull request with test results and rollback risks. |
