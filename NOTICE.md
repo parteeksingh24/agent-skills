@@ -70,3 +70,21 @@ shape. No sentence from them is reused.
   [`configuration-hardening`](https://github.com/langchain-ai/deepagents/blob/229ffef3d41bbe6dcfff3852bbd2058331aabe01/libs/talon/deepagents_talon/defaults/skills/configuration-hardening/references/hardening-model.md)
 - Paperclip's
   [`wiki-query`](https://github.com/paperclipai/paperclip/blob/5b913e794315530b95f2bc95dd80e3ebc266b257/packages/plugins/plugin-llm-wiki/skills/wiki-query/SKILL.md)
+
+## ADHD review
+
+[`adhd-review`](skills/adhd-review/SKILL.md) is a fork of
+[Ayoub Ghriss's i-have-adhd](https://github.com/ayghri/i-have-adhd/blob/839872f9d1cd634fed642b4589ce7226199cc15f/skills/i-have-adhd/SKILL.md).
+It adapts [Pydantic's version](https://github.com/pydantic/pydantic-ai/blob/9e9fdc4ba18da5b277822dadbf2ab6e2af4ee070/.agents/skills/i-have-adhd/SKILL.md)
+for readers who review an agent's work. It leads with results, describes
+effort in steps, and separates decisions from work the agent can finish.
+The [MIT license](skills/adhd-review/LICENSE) includes both notices.
+
+## GitHub PR
+
+[`github-pr`](skills/github-pr/SKILL.md) adapts
+[Matt Pocock's PR skill](https://github.com/mattpocock/skills/blob/984a2c023c9fb42bb6ea40c70a652284a109dc05/skills/engineering/pr/SKILL.md)
+and the visual examples it credits to
+[HumanLayer's Show Me](https://github.com/humanlayer/skills/blob/ca7c8088db69e315a8b2deea43820270457f8f3c/plugins/show-me/skills/show-me/SKILL.md).
+This version rates risk by what a revert can undo and pairs checks with
+observed results. The [MIT license](skills/github-pr/LICENSE) includes both notices.
