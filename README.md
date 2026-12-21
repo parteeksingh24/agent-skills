@@ -10,10 +10,6 @@ npx skills add parteeksingh24/agent-skills --skill inspire
 
 Replace `inspire` with any [skill below](#choose-a-skill). If the same folder already contains a skill with that name, the installer replaces it.
 
-Try this in Claude Code, or use `$inspire` in Codex.
-
-> /inspire People keep skipping our onboarding. How do video games teach you the controls as you play? Use what you find to redesign our setup flow.
-
 ## Choose a skill
 
 | Skill | Use it to |
