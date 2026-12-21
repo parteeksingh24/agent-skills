@@ -8,32 +8,21 @@
 npx skills add parteeksingh24/agent-skills --skill inspire
 ```
 
-Replace `inspire` with any [skill below](#choose-a-skill). Choose your agent when prompted.
+Replace `inspire` with any [skill below](#choose-a-skill). If the same folder already contains a skill with that name, the installer replaces it.
 
-To try Inspire, start a prompt with `/inspire` in Claude Code or `$inspire` in Codex.
+Try this in Claude Code, or use `$inspire` in Codex.
 
-<details>
-<summary>How to keep two skills with the same name</summary>
-
-Installing a skill in the same folder replaces the existing copy. Use `--rename` to keep both.
-
-```sh
-npx skills add parteeksingh24/agent-skills --skill i-have-adhd --rename i-have-adhd-parteek
-```
-
-Call the fork with `i-have-adhd-parteek`. The original keeps `i-have-adhd`.
-
-</details>
+> /inspire People keep skipping our onboarding. How do video games teach you the controls as you play? Use what you find to redesign our setup flow.
 
 ## Choose a skill
 
 | Skill | Use it to |
 | --- | --- |
-| [`inspire`](skills/inspire/SKILL.md) | Find ideas for your project in [work from other fields](skills/inspire/references/reading-list.md). |
+| [`inspire`](skills/inspire/SKILL.md) | Find ideas in [100+ sources](skills/inspire/references/reading-list.md), from subway maps to video games. |
 | [`source-researcher`](skills/source-researcher/SKILL.md) | Check a technical claim against docs, source code, and tests. |
 | [`design-router`](skills/design-router/SKILL.md) | Pick a design skill for UI/UX work. |
 | [`x-bookmarks`](skills/x-bookmarks/SKILL.md) ([fork](NOTICE.md#x-bookmarks)) | Search saved X posts (bookmarks and likes) offline. [Syncing with X](skills/x-bookmarks/references/setup.md) can cost money. |
-| [`i-have-adhd`](skills/i-have-adhd/SKILL.md) ([fork](NOTICE.md#i-have-adhd)) | Get the answer first and see which decisions need your input. |
+| [`i-have-adhd`](skills/i-have-adhd/SKILL.md) ([fork](NOTICE.md#i-have-adhd)) | Get the answer first, with short steps and a clear next action. |
 | [`github-pr`](skills/github-pr/SKILL.md) ([fork](NOTICE.md#github-pr)) | Draft a pull request with test results and rollback risks. |
 
 [MIT License](LICENSE) · [Credits and sources](NOTICE.md)
