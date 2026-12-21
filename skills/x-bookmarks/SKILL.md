@@ -1,6 +1,7 @@
 ---
 name: x-bookmarks
 description: Use when the user asks about X (Twitter) bookmarks or likes, wants a plan checked against saved posts, asks to search X, shares an X post or thread to read, or wants to clear bookmarks.
+license: MIT
 ---
 
 # X bookmarks

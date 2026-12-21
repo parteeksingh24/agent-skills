@@ -2,6 +2,7 @@
 name: inspire
 description: "Find inspiration for an open-ended task by exploring exceptional work before choosing a direction."
 disable-model-invocation: true
+license: MIT
 ---
 
 # Inspire

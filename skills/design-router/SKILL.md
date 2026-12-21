@@ -1,6 +1,7 @@
 ---
 name: design-router
 description: Use first when researching, building, changing, or reviewing an interface or design system. Also use for taste canvases, interaction demos, launch visuals, social previews (Open Graph / OG share images), brand assets such as logos, typefaces, banners, or illustrations, and choosing a design skill. General code review, backend work, and prose editing use their own workflows.
+license: MIT
 ---
 
 # Design router

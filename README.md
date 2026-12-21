@@ -40,3 +40,9 @@ For X, [set up API access](skills/x-bookmarks/references/setup.md) on macOS or L
 Run `python3 -B tests/x-bookmarks.py` to exercise the bookmark script against a local mock API. The tests use temporary accounts and data.
 
 Run `npx skills add . --list` from this checkout to see which skills the CLI discovers.
+
+## License
+
+Parteek Singh's original work is available under the [MIT License](LICENSE). Each skill includes a copy of the license and any applicable third-party copyright notices.
+
+See [credits and sources](NOTICE.md) for the work behind these skills. The works linked in the Inspire reading list retain their own terms.

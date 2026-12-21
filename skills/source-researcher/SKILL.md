@@ -1,6 +1,7 @@
 ---
 name: source-researcher
 description: "Verify a technical claim or pick an approach against current sources: docs, releases, repos, and issues. Use when a fact depends on a version or will drive a decision."
+license: MIT
 ---
 
 # Source Researcher
