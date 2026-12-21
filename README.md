@@ -8,7 +8,7 @@
 npx skills add parteeksingh24/agent-skills --skill inspire
 ```
 
-Replace `inspire` with any [skill below](#choose-a-skill). If the same folder already contains a skill with that name, the installer replaces it.
+Replace `inspire` with any skill below to try it. If the same folder already contains a skill with that name, the installer replaces it.
 
 ## Choose a skill
 
