@@ -307,7 +307,7 @@ class XBookmarksTest(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         self.mock = MockX()
-        threading.Thread(target=self.mock.serve_forever, daemon=True).start()
+        threading.Thread(target=self.mock.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         self.addCleanup(self.mock.server_close)
         self.addCleanup(self.mock.shutdown)
         spec = importlib.util.spec_from_file_location("x_bookmarks", SCRIPT)
@@ -318,11 +318,15 @@ class XBookmarksTest(unittest.TestCase):
             self.xb.PORT = probe.getsockname()[1]
         self.xb.REDIRECT = f"http://127.0.0.1:{self.xb.PORT}/callback"
         self.xb.API, self.xb.AUTHORIZE, self.xb.OEMBED = self.mock.url, f"{self.mock.url}/authorize", f"{self.mock.url}/oembed"
-        self.xb.webbrowser.open = lambda url: threading.Thread(target=visit, args=(url,), daemon=True).start()
+        browser = unittest.mock.patch.object(
+            self.xb.webbrowser, "open", lambda url: threading.Thread(target=visit, args=(url,), daemon=True).start())
+        browser.start()
+        self.addCleanup(browser.stop)
         self.xb.resolve = lambda short: "https://example.com/expanded"
         self.slept: list[float] = []
-        self.xb.time.sleep = self.slept.append
-        self.addCleanup(setattr, time, "sleep", time.sleep)
+        sleep = unittest.mock.patch.object(self.xb.time, "sleep", self.slept.append)
+        sleep.start()
+        self.addCleanup(sleep.stop)
         self.transcript = ""
 
     def tearDown(self) -> None:
@@ -446,7 +450,244 @@ class XBookmarksTest(unittest.TestCase):
         self.assertEqual([params["max_results"] for params in self.calls_to("/bookmarks")], ["20"])
         newest = self.run_cli("list", "--kind", "bookmark", "--limit", "3").splitlines()
         self.assertIn("fresh bookmark 2", newest[0])
-        self.assertIn("full import", self.run_cli("status"))
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago down to a post already stored, last full import 0h ago")
+
+    def saved_ids(self, kind: str = "bookmark") -> set[str]:
+        found = json.loads(self.run_cli("search-saved", kind, "--kind", kind, "--limit", "1000", "--json"))["hits"]
+        return {hit["id"] for hit in found}
+
+    def on_x(self, kind: str = "bookmarks") -> set[str]:
+        return {post["id"] for post in self.mock.saved[kind]}
+
+    def scan_state(self, kind: str) -> str:
+        """What status says about one kind's reads. search-saved must report the same state."""
+        states = []
+        for output in (self.run_cli("status"), self.run_cli("search-saved", "bookmark")):
+            line = next(line for line in output.splitlines() if line.startswith(("saved: ", "Searched: ")))
+            states.append(re.search(rf"\d+ {kind}s? \((.*?)\)", line).group(1))
+        self.assertEqual(states[0], states[1])
+        return states[0]
+
+    def add_bookmarks(self, start: int, count: int) -> list[str]:
+        return [self.mock.add(make_post(serial, f"bookmark {serial}"), "bookmarks")["id"] for serial in range(start, start + count)]
+
+    def interrupted_sync(self, *flags: str, pages: int = 1) -> None:
+        """Lose the sync to a rate limit after this many pages."""
+        self.mock.rate_limit_after = pages
+        self.assertIn("X API answered 429", self.run_cli("sync", "bookmark", *flags))
+        self.mock.rate_limit_after = None
+
+    def full_import(self, count: int = 60) -> list[str]:
+        self.sign_in()
+        ids = self.add_bookmarks(0, count)
+        self.run_cli("sync", "bookmark", "--all")
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+        return ids
+
+    INTERRUPTED = "a sync 0h ago did not finish, some saves may be missing, last full import 0h ago"
+
+    def test_an_interrupted_refresh_keeps_its_page_and_the_next_sync_recovers_the_rest(self) -> None:
+        old = self.full_import()
+        new = self.add_bookmarks(1000, 45)
+        self.interrupted_sync("--force")
+        self.assertEqual(self.saved_ids(), {*old, *new[-20:]})
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+        self.mock.calls.clear()
+        self.assertIn("read 105 posts, 25 new, 105 stored.", self.run_cli("sync", "bookmark"))
+        self.assertLessEqual(sum(int(params["max_results"]) for params in self.calls_to("/bookmarks")), self.xb.DEFAULT_MAX)
+        self.assertEqual(self.saved_ids(), self.on_x())
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+        listed = re.findall(r"/status/(\d+)", self.run_cli("list", "--kind", "bookmark", "--limit", "105"))
+        self.assertEqual(listed, [post["id"] for post in self.mock.saved["bookmarks"]], "recovered posts keep X's order")
+        self.assertIn("skipped", self.run_cli("sync", "bookmark"), "the six-hour skip is back once a read finishes")
+
+    def test_an_errors_only_page_cannot_finish_recovery(self) -> None:
+        self.full_import()
+        self.add_bookmarks(1000, 45)
+        self.interrupted_sync("--force")
+        api = self.xb.api
+
+        def errors_only(path, params, **options):
+            if path.endswith("/bookmarks"):
+                return {"errors": [{"detail": "Unavailable"}]}
+            return api(path, params, **options)
+
+        with unittest.mock.patch.object(self.xb, "api", errors_only):
+            self.assertIn("errors without posts", self.run_cli("sync", "bookmark"))
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+        self.assertIn("105 stored", self.run_cli("sync", "bookmark"))
+        self.assertEqual(self.saved_ids(), self.on_x())
+
+    def test_interrupted_retries_in_the_same_second_stay_interrupted_until_one_finishes(self) -> None:
+        old = self.full_import()
+        new = self.add_bookmarks(1000, 145)
+        with unittest.mock.patch.object(self.xb, "now", return_value=self.xb.now()):
+            self.interrupted_sync("--force")
+            self.interrupted_sync("--force")
+            self.assertEqual(self.saved_ids(), {*old, *new[-100:]})
+            self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+            self.run_cli("sync", "bookmark", "--force")
+        self.assertEqual(self.saved_ids(), self.on_x())
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+
+    def test_an_interrupted_full_import_is_recovered_by_a_bounded_sync(self) -> None:
+        self.full_import()
+        self.add_bookmarks(1000, 150)
+        self.interrupted_sync("--all")
+        self.assertEqual(len(self.saved_ids()), 160)
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+        self.run_cli("sync", "bookmark")
+        self.assertEqual(self.saved_ids(), self.on_x())
+        self.assertEqual(len(self.on_x()), 210)
+
+    def test_an_interrupted_first_sync_is_recovered(self) -> None:
+        self.sign_in()
+        self.add_bookmarks(0, 150)
+        self.mock.rate_limit_after = 2  # The first request asks who the account is.
+        self.run_cli("sync", "bookmark")
+        self.mock.rate_limit_after = None
+        self.assertEqual(self.scan_state("bookmark"), "a sync 0h ago did not finish, some saves may be missing, no full import yet")
+        self.run_cli("sync", "bookmark")
+        self.assertEqual(self.saved_ids(), self.on_x())
+
+    def test_a_sync_interrupted_before_its_first_page_leaves_the_last_scan_standing(self) -> None:
+        self.full_import()
+        self.add_bookmarks(1000, 5)
+        before = self.record_lines()
+        self.interrupted_sync("--force", pages=0)
+        self.assertEqual(self.record_lines(), before)
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+        self.assertIn("skipped", self.run_cli("sync", "bookmark"))
+
+    def test_an_interrupted_sync_recovery_stops_at_the_cap_and_keeps_the_gap_visible(self) -> None:
+        self.full_import()
+        self.add_bookmarks(1000, 350)
+        self.interrupted_sync("--force")
+        self.mock.calls.clear()
+        self.assertIn("read 300 posts, 280 new, 360 stored. Stopped at 300 posts", self.run_cli("sync", "bookmark"))
+        self.assertEqual([params["max_results"] for params in self.calls_to("/bookmarks")], ["100"] * 3)
+        gap = "synced 0h ago, newest only, no full import yet"
+        self.assertEqual(self.scan_state("bookmark"), gap)
+        self.mock.calls.clear()
+        self.run_cli("sync", "bookmark", "--force")
+        self.assertEqual([params["max_results"] for params in self.calls_to("/bookmarks")], ["20"], "a gap does not buy the cap again")
+        self.assertEqual(self.scan_state("bookmark"), gap)
+        self.run_cli("sync", "bookmark", "--all")
+        self.assertEqual(self.saved_ids(), self.on_x())
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+
+    def test_an_interrupted_sync_survives_an_index_rebuild(self) -> None:
+        self.full_import()
+        self.add_bookmarks(1000, 45)
+        self.interrupted_sync("--force")
+        ids = self.saved_ids()
+        (self.data_dir() / "x.db").unlink()
+        self.assertEqual((self.scan_state("bookmark"), self.saved_ids()), (self.INTERRUPTED, ids))
+        self.run_cli("sync", "bookmark")
+        (self.data_dir() / "x.db").unlink()
+        self.assertEqual((self.scan_state("bookmark"), self.saved_ids()), ("synced 0h ago, full import", self.on_x()))
+
+    def test_an_interrupted_sync_of_one_kind_leaves_the_other_kind_alone(self) -> None:
+        self.full_import()
+        self.mock.add(make_post(9000, "one like"), "liked_tweets")
+        self.add_bookmarks(1000, 45)
+        self.interrupted_sync("--force")
+        self.assertIn("likes: read 1 post, 1 new", self.run_cli("sync", "like"))
+        self.assertEqual(self.scan_state("like"), "synced 0h ago, full import")
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+
+    def test_a_second_sync_of_the_same_kind_is_skipped_without_a_request(self) -> None:
+        self.full_import()
+        self.mock.add(make_post(9000, "one like"), "liked_tweets")
+        self.add_bookmarks(1000, 45)
+        real, nested = self.xb.api, []
+
+        def interleave(path, params, **options):
+            page = real(path, params, **options)
+            if path.endswith("/bookmarks") and not nested:
+                nested.append(None)
+                nested[0] = self.run_cli("sync", "--force")
+            return page
+
+        self.mock.calls.clear()
+        with unittest.mock.patch.object(self.xb, "api", interleave):
+            self.run_cli("sync", "bookmark", "--force")
+        self.assertIn("bookmarks: another sync is reading them, skipped.", nested[0])
+        self.assertIn("likes: read 1 post", nested[0])
+        self.assertEqual(len(self.calls_to("/bookmarks")), 2)
+        self.assertEqual(self.saved_ids(), self.on_x())
+
+    def test_only_the_outcome_of_the_open_attempt_closes_it(self) -> None:
+        self.full_import()
+        at = self.xb.now()
+
+        def start(attempt: str) -> dict:
+            return {"type": "sync_start", "at": at, "kind": "bookmark", "attempt": attempt}
+
+        def end(attempt: str) -> dict:
+            return {"type": "sync", "at": at, "kind": "bookmark", "complete": True, "stopped": "end", "attempt": attempt}
+
+        self.append_events(start("one"), start("two"), end("one"))
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED)
+        self.append_events({"type": "sync", "at": at, "kind": "bookmark", "complete": True})
+        self.assertEqual(self.scan_state("bookmark"), self.INTERRUPTED, "an older version's success proves nothing about it")
+        self.append_events(end("two"))
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+
+    def test_an_older_record_keeps_its_posts_and_does_not_claim_a_verified_full_import(self) -> None:
+        old = self.full_import()
+        legacy = []
+        for event in self.record_lines():
+            if event["type"] == "sync":
+                event = {key: event[key] for key in ("type", "at", "kind", "complete")}
+            if event["type"] != "sync_start":
+                legacy.append(event)
+        (self.data_dir() / "record.jsonl").write_text("".join(json.dumps(event) + "\n" for event in legacy))
+        with contextlib.closing(sqlite3.connect(self.data_dir() / "x.db")) as db, db:
+            db.execute("UPDATE meta SET value = '11' WHERE key = 'version'")
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, earlier full import not verified")
+        self.assertEqual(self.saved_ids(), set(old))
+        self.assertEqual(self.record_lines(), legacy, "a rebuild does not rewrite the record")
+        self.mock.calls.clear()
+        self.run_cli("sync", "bookmark", "--force")
+        self.assertEqual([params["max_results"] for params in self.calls_to("/bookmarks")], ["20"], "the cheap path stays")
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago down to a post already stored, earlier full import not verified")
+        self.run_cli("sync", "bookmark", "--all")
+        self.assertEqual(self.scan_state("bookmark"), "synced 0h ago, full import")
+
+    def test_a_refresh_pages_on_only_while_the_page_ends_on_a_new_save(self) -> None:
+        self.full_import(150)
+        for number, (new, pages) in enumerate(((19, ["20"]), (20, ["20", "100"]), (21, ["20", "100"])), 1):
+            with self.subTest(new=new):
+                self.add_bookmarks(number * 1000, new)
+                self.mock.calls.clear()
+                self.run_cli("sync", "bookmark", "--force")
+                self.assertEqual([params["max_results"] for params in self.calls_to("/bookmarks")], pages)
+                self.assertEqual(self.saved_ids(), self.on_x())
+
+    def test_a_resaved_post_can_end_a_refresh_early_and_the_status_does_not_hide_it(self) -> None:
+        old = [make_post(serial, f"bookmark {serial}") for serial in range(60)]
+        between = [make_post(1000 + serial, f"bookmark {1000 + serial}") for serial in range(26)]
+        newest = [make_post(2000 + serial, f"bookmark {2000 + serial}") for serial in range(19)]
+        first_pages = []
+        for name, on_x in (("control", old + newest), ("resave", old[:-1] + between + old[-1:] + newest)):
+            with self.subTest(name), unittest.mock.patch.dict(os.environ, {"XDG_DATA_HOME": f"{self.tmp.name}/{name}"}):
+                self.sign_in()
+                for post in old:
+                    self.mock.add(post)
+                self.mock.saved["bookmarks"] = old[::-1]
+                self.run_cli("sync", "bookmark", "--all")
+                for post in on_x:
+                    self.mock.add(post)
+                self.mock.saved["bookmarks"] = on_x[::-1]
+                first_pages.append([post["id"] for post in self.mock.saved["bookmarks"][:20]])
+                self.assertIn("read 20 posts, 19 new, 79 stored. Stopped at a post already stored.",
+                              self.run_cli("sync", "bookmark", "--force"))
+                self.assertEqual(self.scan_state("bookmark"), "synced 0h ago down to a post already stored, last full import 0h ago")
+                self.run_cli("sync", "bookmark", "--all")
+                self.assertEqual(self.saved_ids(), self.on_x())
+                self.assertEqual(len(self.on_x()), {"control": 79, "resave": 105}[name])
+        self.assertEqual(first_pages[0], first_pages[1], "the refresh cannot tell the two apart")
 
     def test_an_expired_token_is_refreshed_once_when_agents_run_at_the_same_time(self) -> None:
         self.sign_in()
