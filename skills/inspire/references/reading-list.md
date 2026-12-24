@@ -119,6 +119,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - Mitchell Hashimoto, [My AI Adoption Journey](https://mitchellh.com/writing/my-ai-adoption-journey). Hashimoto made each change by hand, then asked an agent to do the same job without seeing his solution.
 - Simon Willison, [Interactive explanations](https://simonwillison.net/guides/agentic-engineering-patterns/interactive-explanations/). To understand how a word cloud fits words along a spiral, Willison asked an agent for an animation he could step through frame by frame.
 - Sunil Pai, [one document, two hands](https://sunilpai.dev/posts/one-document-two-hands/). In Pizzo, Pai can drag a slider to change the tempo and ask an agent to make the chords more wistful.
+- Adrien Griveau, [Beyond chat the Cyborg UI](https://adriengriveau.com/writings/beyond-chat-the-cyborg-ui/). Griveau wants reviewers to take over by editing a field. In the [Sperry Gyro Pilot notes](https://ibccdigitalarchive.lincoln.ac.uk/collections/document/34027), a pilot can take back the rudder and leave the other controls on automatic.
 
 ### Agent skills
 
@@ -146,6 +147,8 @@ beside its link. If a PDF's text is scrambled, read the page image.
 
 - AI Engineer, [Evals](https://ai.engineer/topics/evals). An edited photo of sushi looked convincing until Uber's team compared it with the original and saw that the sauce was missing.
 - Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents). A flight agent says it booked the ticket. The grader checks the reservations database.
+- Ben Holmes, [How to eval your coding agents](https://www.warp.dev/blog/how-to-eval-your-coding-agents). Warp took questions engineers had asked about their codebase and tried answering them inline and with a separate research agent.
+- Eugene Yan, [Lessons from 12 Evals](https://eugeneyan.com/writing/public-evals/). [AutomationBench](https://github.com/zapier/AutomationBench/blob/4a8e1061254004d9dac807054eed33fad7d1ff14/automationbench/domains/finance/tasks.py#L15581-L15592) checks that an email contains both 3 and 4. The checks still pass when the email assigns each number to the wrong group.
 - Notion, [A New Shape for Work](https://www.notion.com/a-new-shape-for-work#run). Notion suggests a shadow run before an agent can edit a deal. The sales team sees the description the agent would write, and the CRM record stays untouched.
 - SQLite, [How SQLite Is Tested](https://www.sqlite.org/testing.html). A test kills a process mid-write, reopens the database, and checks that the entire change took effect or none of it did.
 - Nicholas Carlini, [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/research/building-c-compiler). Carlini compiled most of Linux with GCC so agents could isolate failures in the files their own compiler handled.

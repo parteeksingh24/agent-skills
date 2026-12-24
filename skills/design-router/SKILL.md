@@ -1,6 +1,6 @@
 ---
 name: design-router
-description: Use first when researching, building, changing, or reviewing an interface or design system. Also use for taste canvases, interaction demos, launch visuals, social previews (Open Graph / OG share images), brand assets such as logos, typefaces, banners, or illustrations, and choosing a design skill. General code review, backend work, and prose editing use their own workflows.
+description: Use first when researching, building, changing, or reviewing an interface or design system. Also use for DESIGN.md, HTML page metadata, taste canvases, interaction demos, launch visuals, social previews (Open Graph / OG share images), brand assets such as logos, typefaces, banners, or illustrations, and choosing a design skill. General code review, backend work, and prose editing use their own workflows.
 license: MIT
 ---
 
@@ -34,12 +34,15 @@ recommendation, explain the match and stop there.
 | Interface regressions introduced by a branch, pull request, or diff | `interface-review` |
 | Building or changing a screen in an app that already uses Graphical, with a `GUI.md` | `graphical-ui` |
 | A review across several design domains of an existing screen or flow | `better-interface` |
+| Seeding a design world or refreshing an Impeccable-managed `DESIGN.md` with a `world` field or `.impeccable/design.json` | `impeccable` |
+| Writing a standalone `DESIGN.md` from an existing product or a rendered public site | `create-design-md` |
 | A vague whole-app ask, such as inconsistent UI or needing a design system | `design-system-boss` |
 | Building a design system from the interface an app already ships, or replacing hardcoded values with tokens | `build-design-system` |
 | A read-only report of how hardcoded style values map onto existing tokens | `token-mapping` |
 | Moving an app's screens onto a design system that already exists | `migrate-design-system` |
 | One component's documentation entry, from its code and real call sites | `component-docs` |
-| Creating or maintaining a site's per-page social preview images | `link-previews` |
+| Creating per-page social preview images and wiring them into the site | `link-previews` |
+| Fixing page titles, canonical URLs, robots meta tags, favicons, JSON-LD, or social tags that point to the wrong text or image | `fixing-metadata` |
 | Staging a real product screen in 3D for a launch image or clip | `product-shot` |
 | Recording one interaction in a running app as a short demo | `package-my-work` |
 | A faux product UI, feature-card illustration, or staged cursor demo | `stageshow` |
@@ -47,6 +50,7 @@ recommendation, explain the match and stop there.
 | A generated image, illustration, or photo, or an edit to one, delivered as an asset | `fal-media` |
 | A short visual or motion idea that needs expanding into a detailed brief | `blank-page` |
 | Revising an existing taste canvas and saving a new version | `refine-taste` |
+| A visual moodboard or a collection of references that share a trait with an image, site, object, or idea across fields | `find-references` |
 | Extracting a reference's design language into a new taste canvas | `extract-taste` |
 | Building a screen from a Figma file, screenshot, or other design image | `build-design` |
 | Rebuilding a live reference from its source and computed values, then comparing side by side | `match` |
@@ -113,6 +117,13 @@ When a motion request does not say whether the motion is wrong, missing, or
 too much, ask which before picking a row.
 
 ## 2. Load the owner
+
+When reconstructing a public site with `create-design-md`, keep the draft
+separate from the current product's `DESIGN.md`.
+
+For `find-references`, work from the material the user shared. Ask before
+reading the clipboard or searching personal folders for a missing image.
+Keep the board private unless the user asks to publish it.
 
 If the owner is available, read its `SKILL.md` and follow its prerequisites.
 Respect the host's invocation policy. If a skill needs an explicit request,
