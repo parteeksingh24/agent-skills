@@ -64,7 +64,12 @@ Remove temporary files after inspection unless the user asks to keep them.
 Ask before a first `sync`, `sync --all`, or `--replies`, even when the user
 requested it. A request to clear bookmarks covers its initial sync.
 
-Run `show` on each saved post you plan to cite.
+Run `show` on each saved post you plan to cite. If a post links to an
+article, look for the author's original. When only the announcement is
+available, attribute claims to the post and flag the unread article.
+
+`--since` and `--until` filter by publication date. The first time the
+archive saw a post doesn't tell you when the user saved it.
 
 ## Search across X
 

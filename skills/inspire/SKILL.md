@@ -24,9 +24,10 @@ If there's no creative choice to make, handle the request directly.
 Read a book excerpt or an essay before you settle on an approach. Look
 for a choice the author made that could change what you build.
 
-If a concrete example would help, skim the
-[reading list](references/reading-list.md) for a similar decision. It covers
-design, writing, software, agents and product strategy.
+If a concrete example would help, browse the
+[reading list](references/reading-list.md) for a decision like yours. Each
+note describes one detail worth investigating. Read the original and
+decide what matters for your task.
 
 Feel free to follow your curiosity beyond the list. Who's solved a similar
 problem in a completely different field? Go see how they did it.
