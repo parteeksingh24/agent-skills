@@ -58,7 +58,7 @@ STOPWORDS = set(
     "a an and are as at be but by can did do does for from how i in into is it my of on or should "
     "that the this to was what when where which who why with would you your".split()
 )
-INDEX_VERSION = 11
+INDEX_VERSION = 12
 INDEX_TABLES = ("posts", "saves", "meta", "fts", "history", "threads")
 SCHEMA = (
     """CREATE TABLE posts(
@@ -368,7 +368,9 @@ def apply(db, event):
     elif kind == "clear":
         db.execute("UPDATE saves SET cleared_at = ? WHERE post_id = ? AND kind = 'bookmark'", (at, event["id"]))
     elif kind == "sync":
-        set_meta(db, f"synced:{event['kind']}", {"at": at, "complete": event["complete"]})
+        apply_sync(db, event)
+    elif kind == "sync_start":
+        set_meta(db, f"unfinished:{event['kind']}", {"at": at, "attempt": event["attempt"]})
     elif kind == "owner":
         # The first claim in the record wins, so two commands that claim at once agree on the owner.
         if not get_meta(db, "owner"):
@@ -376,6 +378,27 @@ def apply(db, event):
     elif kind == "thread":
         db.execute("INSERT OR REPLACE INTO threads VALUES (?, ?, ?, ?, ?, ?)",
                    (event["id"], event["scope"], at, event["count"], int(event["partial"]), event["newest"]))
+
+
+def apply_sync(db, event):
+    """Record how a sync ended. full_at is the last read that reached the oldest save, and gap means a read stopped
+    at its cap since then."""
+    synced, unfinished = f"synced:{event['kind']}", f"unfinished:{event['kind']}"
+    last = get_meta(db, synced) or {"full_at": None, "gap": False}
+    stopped = event.get("stopped")
+    if stopped is None:
+        # Before sync_start, a sync could stop at a post that an interrupted read had stored, so its complete
+        # flag does not prove a full import. It also says nothing about a read that is still unfinished.
+        last["gap"] = not event["complete"]
+    else:
+        if (get_meta(db, unfinished) or {}).get("attempt") != event["attempt"]:
+            return
+        set_meta(db, unfinished, None)
+        if stopped == "end":
+            last.update(full_at=event["at"], gap=False)
+        elif stopped == "cap":
+            last["gap"] = True
+    set_meta(db, synced, {**last, "at": event["at"], "stopped": stopped})
 
 
 def posted_epoch(post_id):
@@ -782,55 +805,78 @@ def cmd_sync(args, db):
     me = account()
     claim(db, me)
     for kind in [args.kind] if args.kind else list(ENDPOINTS):
-        last = get_meta(db, f"synced:{kind}")
-        age_hours = hours_since(last["at"]) if last else None
-        if age_hours is not None and age_hours < FRESH_HOURS and not (args.force or args.all):
-            print(f"{kind}s: synced {age_hours:.1f}h ago, skipped. Use --force when the user just saved something.")
-            continue
-        known = {row[0] for row in db.execute("SELECT post_id FROM saves WHERE kind = ? AND cleared_at IS NULL",
-                                              (kind,)).fetchall()}
-        cleared = {row[0] for row in db.execute("SELECT post_id FROM saves WHERE kind = ? AND cleared_at IS NOT NULL",
-                                                (kind,)).fetchall()}
-        # Only a store that the API has filled before can stop at the first post it already has.
-        catching_up = bool(last) and not args.all
-        limit = args.max or (None if args.all else DEFAULT_MAX)
-        start_ms, seen, added, token, stopped = int(time.time() * 1000), 0, 0, None, "cap"
-        # X serves no page smaller than MIN_PAGE, so a smaller remainder ends the run under the cap.
-        while limit is None or limit - seen >= MIN_PAGE:
-            size = FIRST_PAGE if catching_up and not token else PAGE
-            params = dict(POST_PARAMS, max_results=size if limit is None else min(size, limit - seen))
-            if token:
-                params["pagination_token"] = token
-            page = api(ENDPOINTS[kind].format(id=me["id"]), params)
-            fetched = now()
-            events, ids = page_events(page, fetched)
-            # X lists saves newest first, so a page that ends on a post we already have has reached old ground.
-            caught_up = bool(ids) and ids[-1] in known
-            for post_id in ids:
-                order = start_ms - seen
-                seen += 1
-                if post_id not in known or args.all:
-                    added += post_id not in known
-                    known.add(post_id)
-                    events.append({"type": "save", "at": fetched, "kind": kind, "id": post_id, "ord": order})
-            append(events)
-            token = (page.get("meta") or {}).get("next_token")
-            if not token:
-                stopped = "end"
-                break
-            if caught_up and catching_up:
-                stopped = "caught up"
-                break
-        # A run that stops at the cap leaves a gap behind it, so the store is no longer a full import.
-        complete = stopped == "end" or (stopped == "caught up" and last["complete"])
-        append([{"type": "sync", "at": now(), "kind": kind, "complete": complete}])
-        note = ""
-        if stopped == "cap":
-            note = (f" Stopped at {plural(seen, 'post')}, so older {kind}s are not stored yet."
-                    " A full import reads every one: sync --all, after the user agrees to the API cost.")
-        print(f"{kind}s: read {plural(seen, 'post')}, {added} new, {len(known | cleared)} stored.{note}")
+        lock = os.open(data(f"sync-{kind}.lock"), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            # Two reads of one kind at once would each trust posts the other has not finished reading.
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"{kind}s: another sync is reading them, skipped.")
+        else:
+            sync_kind(args, db, me, kind)
+        finally:
+            os.close(lock)
     catch_up(db)
     print_returned()
+
+
+def sync_kind(args, db, me, kind):
+    """Read one kind, newest first. The caller holds the lock for this kind."""
+    catch_up(db)
+    last, unfinished = get_meta(db, f"synced:{kind}"), get_meta(db, f"unfinished:{kind}")
+    age_hours = hours_since(last["at"]) if last else None
+    if age_hours is not None and age_hours < FRESH_HOURS and not (args.force or args.all or unfinished):
+        print(f"{kind}s: synced {age_hours:.1f}h ago, skipped. Use --force when the user just saved something.")
+        return
+    known = {row[0] for row in db.execute("SELECT post_id FROM saves WHERE kind = ? AND cleared_at IS NULL",
+                                          (kind,)).fetchall()}
+    cleared = {row[0] for row in db.execute("SELECT post_id FROM saves WHERE kind = ? AND cleared_at IS NOT NULL",
+                                            (kind,)).fetchall()}
+    # An unfinished read stored its newest posts and lost the ones below them, so the next read goes past
+    # stored posts and gives each a new place in the order.
+    rereading = args.all or bool(unfinished)
+    # Only a store that the API has filled before can stop at the first post it already has.
+    catching_up = bool(last) and not rereading
+    limit = args.max or (None if args.all else DEFAULT_MAX)
+    start_ms, seen, added, token, stopped = int(time.time() * 1000), 0, 0, None, "cap"
+    attempt = secrets.token_hex(8)
+    # X serves no page smaller than MIN_PAGE, so a smaller remainder ends the run under the cap.
+    while limit is None or limit - seen >= MIN_PAGE:
+        size = FIRST_PAGE if catching_up and not token else PAGE
+        params = dict(POST_PARAMS, max_results=size if limit is None else min(size, limit - seen))
+        if token:
+            params["pagination_token"] = token
+        page = api(ENDPOINTS[kind].format(id=me["id"]), params)
+        if page.get("errors") and not page.get("data"):
+            sys.exit(f"X returned errors without posts for {kind}s. Sync stopped. Try again later.")
+        fetched = now()
+        events, ids = page_events(page, fetched)
+        if not seen:
+            # Stored with the first page, so a read that fails before it leaves the last outcome standing.
+            events.insert(0, {"type": "sync_start", "at": fetched, "kind": kind, "attempt": attempt})
+        # X lists saves newest first, so a page that ends on a post we already have has reached old ground.
+        caught_up = bool(ids) and ids[-1] in known
+        for post_id in ids:
+            order = start_ms - seen
+            seen += 1
+            if post_id not in known or rereading:
+                added += post_id not in known
+                known.add(post_id)
+                events.append({"type": "save", "at": fetched, "kind": kind, "id": post_id, "ord": order})
+        append(events)
+        token = (page.get("meta") or {}).get("next_token")
+        if not token:
+            stopped = "end"
+            break
+        if caught_up and catching_up:
+            stopped = "caught up"
+            break
+    # Versions before sync_start read complete, and only a read that reached the end earns it.
+    append([{"type": "sync", "at": now(), "kind": kind, "complete": stopped == "end", "stopped": stopped,
+             "attempt": attempt}])
+    note = {"end": "", "caught up": " Stopped at a post already stored.",
+            "cap": f" Stopped at {plural(seen, 'post')}, before the oldest {kind}s."
+                   " A full import reads every one: sync --all, after the user agrees to the API cost."}[stopped]
+    print(f"{kind}s: read {plural(seen, 'post')}, {added} new, {len(known | cleared)} stored.{note}")
 
 
 def page_budget(value):
@@ -943,15 +989,30 @@ def coverage(db):
         "SELECT s.kind, count(*), count(s.cleared_at) FROM saves s JOIN posts p ON p.id = s.post_id GROUP BY s.kind")}
     parts = []
     for kind in ENDPOINTS:
-        synced = get_meta(db, f"synced:{kind}")
-        if synced:
-            age = hours_since(synced["at"])
-            state = f"synced {age:.0f}h ago, {'full import' if synced['complete'] else 'newest only, no full import yet'}"
-        else:
-            state = "never synced from the API"
         total, cleared = counts.get(kind, (0, 0))
-        parts.append(f"{plural(total, kind)}{f', {cleared} cleared from X' if cleared else ''} ({state})")
+        parts.append(f"{plural(total, kind)}{f', {cleared} cleared from X' if cleared else ''} ({scan_state(db, kind)})")
     return "; ".join(parts)
+
+
+def scan_state(db, kind):
+    """What the last sync read, and the full import behind it."""
+    synced, unfinished = get_meta(db, f"synced:{kind}"), get_meta(db, f"unfinished:{kind}")
+    if not synced or synced["gap"]:
+        full = "no full import yet"
+    elif synced["full_at"]:
+        full = f"last full import {hours_since(synced['full_at']):.0f}h ago"
+    else:
+        full = "earlier full import not verified"
+    if unfinished:
+        return f"a sync {hours_since(unfinished['at']):.0f}h ago did not finish, some saves may be missing, {full}"
+    if not synced:
+        return "never synced from the API"
+    age = f"synced {hours_since(synced['at']):.0f}h ago"
+    if synced["stopped"] == "end":
+        return f"{age}, full import"
+    if synced["gap"]:
+        return f"{age}, newest only, {full}"
+    return f"{age}{' down to a post already stored' if synced['stopped'] else ''}, {full}"
 
 
 def cmd_search(args, db):
