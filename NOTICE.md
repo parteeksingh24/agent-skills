@@ -11,6 +11,20 @@ informed the advice to follow your curiosity and look for specific decisions.
 The [reading list](skills/inspire/references/reading-list.md) links to the
 creators' work. Each linked work retains its own terms.
 
+## OSS rules
+
+The [`oss-rules` skill](skills/oss-rules/SKILL.md) uses Modem's
+[OSS Rules library](https://ossrules.md/) to find examples. Its
+[library guide](https://ossrules.md/llms.txt) explains how to check which
+files a scan covered and link to the exact revision.
+
+Matt Pocock's *Writing for Agents* informed the advice to
+[make success observable](https://github.com/mattpocock/skills/blob/d81f3a183412e71a5b1e84ca21bc1a35eea03a60/skills/productivity/writing-for-agents/SKILL.md#L45-L53)
+and [keep each rule in one place](https://github.com/mattpocock/skills/blob/d81f3a183412e71a5b1e84ca21bc1a35eea03a60/skills/productivity/writing-for-agents/SKILL.md#L78).
+Aiden Bai's
+[`tla` skill](https://github.com/aidenybai/tla-ts/blob/bd9c03647770d4e2f1def7fba4980c79d311dcba/skills/tla/SKILL.md#L54-L60)
+inspired the request for a concrete example that demonstrates the failure.
+
 ## Design router
 
 `design-router` uses a task-to-owner index and checks the resulting change in
