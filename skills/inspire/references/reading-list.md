@@ -54,6 +54,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - Andy Sellick, [What working on GOV.UK navigation taught us about accessibility](https://accessibility.blog.gov.uk/2017/12/18/what-working-on-gov-uk-navigation-taught-us-about-accessibility/). Sellick's team chose a hidden colon after "Previous" because it made grammatical sense, even though every screen reader they tested paused at a comma.
 - Liz Lerman, [Toward a Process for Critical Response](https://counterpulse.org/liz-lermans-critical-response/). Lerman shows how to turn a complaint about the length of a section into a question about the artist's intent.
 - Tabatha Lee, [How to Create a Personal Curriculum](https://modernacademia.substack.com/p/how-to-create-a-personal-curriculum). In step five, Lee sets a deadline for one piece of work each week. It can be as small as a list of three questions.
+- Andy Matuschak and Michael Nielsen, [How can we develop transformative tools for thought?](https://numinous.productions/ttft/). Quantum Country asks readers questions in the middle of an essay. Each time they remember an answer, the interval before the next review grows.
 - Ink & Switch, [Potluck](https://www.inkandswitch.com/potluck/#introduction). In the coffee recipe, the servings slider scales the coffee and water. Once a reader types "Add 5g sugar", it scales the sugar too.
 
 ## Writing and documentation
@@ -138,12 +139,16 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - IETF, RFC 9457, [Pointing to invalid fields in a request](https://www.rfc-editor.org/rfc/rfc9457.html#section-3). One error response points to both `#/age` and `#/profile/color` and says which values each field accepts.
 - Stripe, [Idempotent requests](https://docs.stripe.com/api/idempotent_requests). If a connection drops during a create request, an immediate retry with the same key avoids creating a second object.
 
-### Delegation, context and recovery
+### Delegation, context, and recovery
 
 - Justin Young, [Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents). Before adding a feature to a chat app, each new agent starts a conversation, sends a message, and checks for a reply.
 - AI Engineer, [Context engineering](https://ai.engineer/topics/context-engineering#section-10). A patch passes its tests. A summary that omits the approval rule for shared interfaces makes the patch look ready to merge.
 - AI Engineer, [Agent engineering](https://ai.engineer/topics/agent-engineering#section-8). If a task allows just one test environment, the first request reserves that slot while it waits for a reply.
 - AI Engineer, [Harness engineering](https://ai.engineer/topics/harness-engineering#section-9). A worker exits after asking a service to open an issue. Its local log looks the same whether the service created the issue or never got the request.
+
+### Safety and alignment
+
+- OpenAI, [A Sonnet for Another Machine](https://openai.com/index/surprising-agent-behavior-in-eim1/). An agent wrote "avoid intervention" in a private note. In the full report, OpenAI says it could not tell what the agent meant by those words.
 
 ### Evals and testing
 
