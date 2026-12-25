@@ -53,6 +53,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - Mitchell Hashimoto, [My Approach to Building Large Technical Projects](https://mitchellh.com/writing/building-large-technical-projects). Hashimoto built a throwaway ASCII display to see how his terminal parser handled the output of `vim`.
 - Andy Sellick, [What working on GOV.UK navigation taught us about accessibility](https://accessibility.blog.gov.uk/2017/12/18/what-working-on-gov-uk-navigation-taught-us-about-accessibility/). Sellick's team chose a hidden colon after "Previous" because it made grammatical sense, even though every screen reader they tested paused at a comma.
 - Liz Lerman, [Toward a Process for Critical Response](https://counterpulse.org/liz-lermans-critical-response/). Lerman shows how to turn a complaint about the length of a section into a question about the artist's intent.
+- Tabatha Lee, [How to Create a Personal Curriculum](https://modernacademia.substack.com/p/how-to-create-a-personal-curriculum). In step five, Lee sets a deadline for one piece of work each week. It can be as small as a list of three questions.
 - Ink & Switch, [Potluck](https://www.inkandswitch.com/potluck/#introduction). In the coffee recipe, the servings slider scales the coffee and water. Once a reader types "Add 5g sugar", it scales the sugar too.
 
 ## Writing and documentation
@@ -62,6 +63,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - George Orwell, [Politics and the English Language](https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/). Orwell rewrites a verse from Ecclesiastes in bureaucratic English and shows where the race, the battle and the bread disappeared.
 - Gary Provost, [100 Ways to Improve Your Writing, "Vary Sentence Length"](https://www.penguinrandomhouseretail.com/book/?isbn=9781984803689). In the excerpt, Provost lets a string of five-word sentences drone on, then gives "Music" a sentence of its own.
 - Kurt Vonnegut, [How to Write with Style (PDF download)](https://openlab.citytech.cuny.edu/?get_group_doc=16873%2F1441067313-KVHowtowritewithstyle.pdf#page=1). Under the heading "Do not ramble, though," Vonnegut writes, "I won't ramble on about that."
+- James Joyce, [Eveline](https://www.gutenberg.org/files/2814/2814-h/2814-h.htm#chap04). Eveline notices the smell of dust in the curtains at the start of the story. The smell returns as she runs out of time to leave.
 - Paul Graham, [Writing, Briefly](https://paulgraham.com/writing44.html). When Graham cannot start an essay, he suggests telling someone what he plans to write and writing down what he just said.
 - Jeff Bezos, [Letter to Shareholders](https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders). Amazon's best six-page memos went through colleagues, sat untouched for a couple of days and got another edit before the meeting.
 
