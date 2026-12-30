@@ -13,9 +13,12 @@ beside its link. If a PDF's text is scrambled, read the page image.
 
 ## Design and experimentation
 
+For interface ideas, you can browse [Figma Make community projects](https://www.figma.com/community/make) and try them in Preview.
+
 ### Taste and observation
 
 - Jason Liu, [If You Want Taste, You're Gonna Have to Eat](https://jxnl.co/writing/2026/07/05/taste/). Liu argues that you develop taste by trying unfamiliar things and paying attention to why you like what you like.
+- Paul Graham, [How to Do Great Work](https://www.paulgraham.com/greatwork.html). Graham distinguishes between what's easy to copy and what's worth copying.
 - Jasper Morrison, [Super Normal](https://jaspermorrison.com/publications/essays/super-normal). Morrison started measuring his own designs against the old wine glasses he found in a junk shop.
 - Jun'ichirō Tanizaki, [陰翳礼讃 (In Praise of Shadows)](https://www.aozora.gr.jp/cards/001383/files/56642_59575.html) (`Shift_JIS`). By candlelight, Tanizaki noticed how rich the color of his everyday miso soup looked in a black lacquer bowl.
 - Rauno Freiberg, [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design). Freiberg noticed that the iOS magnifier disappears as soon as your finger moves far enough to uncover the cursor.
@@ -54,6 +57,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - Andy Sellick, [What working on GOV.UK navigation taught us about accessibility](https://accessibility.blog.gov.uk/2017/12/18/what-working-on-gov-uk-navigation-taught-us-about-accessibility/). Sellick's team chose a hidden colon after "Previous" because it made grammatical sense, even though every screen reader they tested paused at a comma.
 - Liz Lerman, [Toward a Process for Critical Response](https://counterpulse.org/liz-lermans-critical-response/). Lerman shows how to turn a complaint about the length of a section into a question about the artist's intent.
 - Tabatha Lee, [How to Create a Personal Curriculum](https://modernacademia.substack.com/p/how-to-create-a-personal-curriculum). In step five, Lee sets a deadline for one piece of work each week. It can be as small as a list of three questions.
+- Ralph Ammer, [The Creative Playground](https://ralphammer.com/how-to-get-started/). In one exercise, Ammer asks readers to draw five household objects, each in one continuous line.
 - Andy Matuschak and Michael Nielsen, [How can we develop transformative tools for thought?](https://numinous.productions/ttft/). Quantum Country asks readers questions in the middle of an essay. Each time they remember an answer, the interval before the next review grows.
 - Ink & Switch, [Potluck](https://www.inkandswitch.com/potluck/#introduction). In the coffee recipe, the servings slider scales the coffee and water. Once a reader types "Add 5g sugar", it scales the sugar too.
 
@@ -66,6 +70,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 - Kurt Vonnegut, [How to Write with Style (PDF download)](https://openlab.citytech.cuny.edu/?get_group_doc=16873%2F1441067313-KVHowtowritewithstyle.pdf#page=1). Under the heading "Do not ramble, though," Vonnegut writes, "I won't ramble on about that."
 - James Joyce, [Eveline](https://www.gutenberg.org/files/2814/2814-h/2814-h.htm#chap04). Eveline notices the smell of dust in the curtains at the start of the story. The smell returns as she runs out of time to leave.
 - Paul Graham, [Writing, Briefly](https://paulgraham.com/writing44.html). When Graham cannot start an essay, he suggests telling someone what he plans to write and writing down what he just said.
+- Michael Nielsen, [Developing creative identity](https://michaelnotebook.com/dci/index.html). Nielsen compares how Stewart Brand and Charles Darwin used writing to find an answer or refine one.
 - Jeff Bezos, [Letter to Shareholders](https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders). Amazon's best six-page memos went through colleagues, sat untouched for a couple of days and got another edit before the meeting.
 
 ### Technical documentation
@@ -149,6 +154,7 @@ beside its link. If a PDF's text is scrambled, read the page image.
 ### Safety and alignment
 
 - OpenAI, [A Sonnet for Another Machine](https://openai.com/index/surprising-agent-behavior-in-eim1/). An agent wrote "avoid intervention" in a private note. In the full report, OpenAI says it could not tell what the agent meant by those words.
+- Michael Nielsen, [How to be a wise optimist about science and technology?](https://michaelnotebook.com/optimism/index.html). Nielsen traces how the risks of refrigeration changed when manufacturers switched from ammonia to CFCs.
 
 ### Evals and testing
 
